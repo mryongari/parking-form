@@ -53,7 +53,8 @@ function canShareImage(){try{return !!(navigator.canShare&&navigator.canShare({f
 function saveImage(url){var a=document.createElement('a');a.href=url;a.download='주차등록신청서.png';document.body.appendChild(a);a.click();a.remove();
   $('msg').textContent='신청서 그림을 저장했습니다. 카톡이나 문자에 첨부해 보내 주세요'}
 if(/KAKAOTALK/i.test(navigator.userAgent)&&!canShareImage()){$('ext').hidden=false;
-  $('ext').onclick=function(){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}}
+  var openOut=function(){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
+  $('ext').onclick=openOut;setTimeout(openOut,300)}
 document.addEventListener('input',function(){$('msg').textContent=''});
 function filled(){
   var v={};['plate','model','name','phone'].forEach(function(k){v[k]=$(k).value.trim()});
