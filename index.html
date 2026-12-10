@@ -15,12 +15,10 @@ input:focus{border:2.5px solid #2563EB;background:#EFF6FF}
 .two{display:flex;gap:10px;margin-top:22px}
 button{flex:1;height:58px;border-radius:14px;font-size:17px;font-weight:700;border:2px solid #0F3D8C;background:#fff;color:#0F3D8C}
 #kk{background:#FEE500;border:0;color:#191600}
-#ext{display:block;width:100%;height:50px;margin-bottom:12px;background:#0F3D8C;color:#fff;font-size:15px}
-#ext[hidden]{display:none}
 #msg{margin-top:14px;font-weight:700;color:#B91C1C}
 </style></head><body>
 <header>주차등록 신청서</header>
-<main><button id="ext" hidden>그림으로 답장하려면 여기를 눌러 브라우저로 열기</button><p>칸을 눌러 입력해 주세요.</p>
+<main><p>칸을 눌러 입력해 주세요.</p>
 <label><span>차량번호</span><input id="plate" placeholder="12가 3456" autocomplete="off"></label>
 <label><span>차종</span><input id="model" placeholder="쏘나타" autocomplete="off"></label>
 <label><span>성명</span><input id="name" placeholder="성명" autocomplete="name"></label>
@@ -52,9 +50,13 @@ function toFile(url){var b=atob(url.split(',')[1]),a=new Uint8Array(b.length);fo
 function canShareImage(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'a.png',{type:'image/png'})]}))}catch(e){return false}}
 function saveImage(url){var a=document.createElement('a');a.href=url;a.download='주차등록신청서.png';document.body.appendChild(a);a.click();a.remove();
   $('msg').textContent='신청서 그림을 저장했습니다. 카톡이나 문자에 첨부해 보내 주세요'}
-if(/KAKAOTALK/i.test(navigator.userAgent)&&!canShareImage()){$('ext').hidden=false;
-  var openOut=function(){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
-  $('ext').onclick=openOut;setTimeout(openOut,300)}
+var inKakao=/KAKAOTALK/i.test(navigator.userAgent)&&!canShareImage();
+function openOut(){var v={},any=false;ROWS.forEach(function(r){v[r[0]]=$(r[0]).value;if(v[r[0]])any=true});
+  location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.split('#')[0]+(any?'#v='+encodeURIComponent(JSON.stringify(v)):''))}
+var saved=location.hash.match(/^#v=(.*)/);
+if(saved){try{var o=JSON.parse(decodeURIComponent(saved[1]));ROWS.forEach(function(r){$(r[0]).value=String(o[r[0]]||'')})}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search)}
+if(inKakao)setTimeout(openOut,300);
 document.addEventListener('input',function(){$('msg').textContent=''});
 function filled(){
   var v={};['plate','model','name','phone'].forEach(function(k){v[k]=$(k).value.trim()});
@@ -63,7 +65,9 @@ function filled(){
   $('msg').textContent='';
   return true;
 }
-function send(app){if(!filled())return;var url=picture();
+function send(app){if(!filled())return;
+  if(inKakao){openOut();$('msg').textContent='브라우저가 열리지 않으면 화면의 더보기(⋮)에서 "다른 브라우저로 열기"를 눌러 주세요';return}
+ var url=picture();
   if(!canShareImage()){saveImage(url);return}
   $('msg').textContent='공유 창에서 '+app+' 선택해 보내 주세요';
   navigator.share({files:[toFile(url)]}).catch(function(e){if(e.name!=='AbortError')saveImage(url)})}
